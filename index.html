@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>সদস্যের হিসাব</title>
+<style>
+:root{--bg:#F4F7F6;--card:#FFFFFF;--ink:#0B1F1B;--muted:#5E716D;--primary:#0F5C4D;--line:#E3EAE8;
+--ok:#15803D;--okbg:#DCFCE7;--warn:#B45309;--warnbg:#FEF3C7;--bad:#B91C1C;--badbg:#FEE2E2;--stamp:#FFF7ED;--stampline:#FDBA74}
+@media (prefers-color-scheme:dark){:root{--bg:#0F172A;--card:#1E293B;--ink:#F1F5F9;--muted:#94A3B8;--primary:#34D399;--line:#334155;
+--ok:#4ADE80;--okbg:#14532D;--warn:#FCD34D;--warnbg:#78350F;--bad:#FCA5A5;--badbg:#7F1D1D;--stamp:#3B2A12;--stampline:#9A6B2F}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali","Kalpurush",sans-serif;line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:20px;margin:0;color:var(--primary)}
+.sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.stamp{background:var(--stamp);border:1px solid var(--stampline);border-radius:14px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.stamp b{font-size:15px}
+.banner{border-radius:20px;padding:16px;margin-bottom:12px}
+.banner .t{font-size:22px;font-weight:700}
+.banner .s{font-size:14px;margin-top:4px}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0}
+.row .m{color:var(--muted);font-size:12px}
+.stats{display:flex;gap:8px}.stats div{flex:1}
+.stats .l{font-size:12px;color:var(--muted)}.stats .v{font-size:17px;font-weight:700}
+.red{color:var(--bad)}.green{color:var(--ok)}.amber{color:var(--warn)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--primary)}
+.small{font-size:12px;color:var(--muted)}
+.msg{padding:30px 10px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="msg">লোড হচ্ছে…</div></div>
+<script>
+(function(){
+var BN="০১২৩৪৫৬৭৮৯";
+function bn(v){return String(v).replace(/\d/g,function(d){return BN[+d];});}
+function taka(p){return "৳"+bn((p/100).toLocaleString("en-US",{minimumFractionDigits:p%100?2:0,maximumFractionDigits:2}));}
+function qty(q){return bn(+(q/1000).toFixed(3));}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+async function inflate(bytes){var ds=new DecompressionStream("deflate-raw");var st=new Blob([bytes]).stream().pipeThrough(ds);return new Uint8Array(await new Response(st).arrayBuffer());}
+function msg(t){document.getElementById("app").innerHTML='<div class="msg">'+t+'</div>';}
+
+function render(d){
+  var f=d.f,exp=f[0],paid=f[1],od=f[2],out=exp-paid;
+  var mrem=0,mprom=0,mpaid=0;d.k.forEach(function(k){mprom+=k[1];mpaid+=k[2];mrem+=Math.max(k[1]-k[2],0);});
+  var gpend=d.q.filter(function(g){return g[2]-g[3]>0;}).length;
+  var owes=out+mrem;
+  var lv=(owes===0&&gpend===0)?"ok":(od>0?"bad":"warn");
+  var parts=[];
+  if(out>0)parts.push("চাঁদা "+taka(out)+(od>0?" (মেয়াদোত্তীর্ণ "+taka(od)+")":""));
+  if(mrem>0)parts.push("কালেকশন "+taka(mrem));
+  if(gpend>0)parts.push("পণ্য "+bn(gpend)+"টি বাকি");
+  var h='';
+  h+='<h1>'+esc(d.s)+'</h1><div class="sub">'+esc(d.m)+' এর হিসাব</div>';
+  h+='<div class="stamp"><b>এই হিসাব '+bn(d.g)+' তারিখ পর্যন্ত।</b><br>এরপর কিছু জমা দিলে বা বদলালে এখানে দেখাবে না। সর্বশেষ হিসাব জানতে সমিতির কাছ থেকে নতুন লিংক চেয়ে নিন।</div>';
+  h+='<div class="banner '+lv+'"><div class="t">'+(lv==="ok"?"✓ কোনো বকেয়া নেই":(owes>0?"বকেয়া "+taka(owes):"পণ্য দেওয়া বাকি আছে"))+'</div>';
+  h+='<div class="s">'+(lv==="ok"?"এখন পর্যন্ত মোট জমা "+taka(d.tp):parts.join(" • "))+'</div></div>';
+
+  h+='<div class="card"><h2>নিয়মিত চাঁদা</h2>';
+  if(d.c)h+='<div class="small" style="margin-bottom:6px">'+esc(d.c)+'</div>';
+  if(exp>0){
+    h+='<div class="stats"><div><div class="l">প্রাপ্য</div><div class="v">'+taka(exp)+'</div></div><div><div class="l">জমা</div><div class="v green">'+taka(paid)+'</div></div><div><div class="l">বাকি</div><div class="v '+(out>0?"red":"green")+'">'+taka(out)+'</div></div></div>';
+    h+='<div class="bar"><i style="width:'+Math.min(100,Math.round(paid/exp*100))+'%"></i></div>';
+    if(out===0)h+='<div class="small green" style="margin-top:6px">✓ সব চাঁদা পরিশোধিত</div>';
+  }else{h+='<div class="small">এখনো কোনো চাঁদার পর্ব তৈরি হয়নি।</div>';}
+  if(d.d.length){
+    h+='<div style="margin-top:8px"><b style="font-size:14px">বাকি পর্বগুলো</b></div>';
+    d.d.forEach(function(x){var rem=x[2]-x[3];var late=x[1]<=d.g;
+      h+='<div class="row"><div>'+esc(x[0])+'<div class="m">'+bn(x[1])+(late?" • মেয়াদোত্তীর্ণ":"")+'</div></div><div class="'+(late?"red":"amber")+'"><b>'+taka(rem)+'</b></div></div>';});
+    if(d.x>0)h+='<div class="small" style="margin-top:6px">…আরও '+bn(d.x)+'টি পর্ব বাকি আছে</div>';
+  }
+  h+='</div>';
+
+  if(d.k.length){
+    h+='<div class="card"><h2>কালেকশনের প্রতিশ্রুতি</h2><div class="small">প্রতিশ্রুতি '+taka(mprom)+' • জমা '+taka(mpaid)+' • বাকি '+taka(mrem)+'</div>';
+    d.k.forEach(function(k){var rem=Math.max(k[1]-k[2],0);
+      h+='<div class="row"><div>'+esc(k[0])+'<div class="m">প্রতিশ্রুতি '+taka(k[1])+' • জমা '+taka(k[2])+'</div></div><div class="'+(rem>0?"red":"green")+'"><b>'+(rem>0?"বাকি "+taka(rem):"✓")+'</b></div></div>';});
+    h+='</div>';
+  }
+  if(d.q.length){
+    h+='<div class="card"><h2>পণ্যের প্রতিশ্রুতি</h2>';
+    d.q.forEach(function(g){var rem=Math.max(g[2]-g[3],0);
+      h+='<div class="row"><div>'+esc(g[0])+'<div class="m">'+esc(g[4])+' • প্রতিশ্রুতি '+qty(g[2])+' '+esc(g[1])+' • দিয়েছেন '+qty(g[3])+'</div></div><div class="'+(rem>0?"amber":"green")+'"><b>'+(rem>0?"বাকি "+qty(rem)+" "+esc(g[1]):"✓")+'</b></div></div>';});
+    h+='</div>';
+  }
+  h+='<div class="card"><h2>মোট জমা</h2><div class="v green" style="font-size:22px;font-weight:700">'+taka(d.tp)+'</div>';
+  if(d.a>0)h+='<div class="small green">আগাম জমা: '+taka(d.a)+'</div>';
+  d.p.forEach(function(p){h+='<div class="row"><div>'+bn(p[0])+'</div><div><b>'+taka(p[1])+'</b></div></div>';});
+  if(d.p.length)h+='<div class="small" style="margin-top:6px">সাম্প্রতিক জমাগুলো (সর্বশেষ আগে)</div>';
+  h+='</div>';
+  if(d.ph)h+='<div class="small" style="text-align:center">যোগাযোগ: '+bn(d.ph)+'</div>';
+  document.getElementById("app").innerHTML=h;
+  document.title=d.s+" • "+d.m;
+}
+
+(async function(){
+  var m=/[#&]d=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if(!m){msg("এই পাতাটি সমিতির পাঠানো হিসাবের লিংকের জন্য। লিংকটি সম্পূর্ণ খুলুন।");return;}
+  if(typeof DecompressionStream==="undefined"){msg("আপনার ব্রাউজার পুরোনো। Chrome অ্যাপে লিংকটি খুলুন।");return;}
+  try{
+    var bytes=await inflate(b64u(m[1]));
+    var d=JSON.parse(new TextDecoder().decode(bytes));
+    if(!d||d.v!==1){msg("লিংকটি এই পাতার সাথে মিলছে না।");return;}
+    render(d);
+  }catch(e){msg("লিংকটি ঠিকমতো খোলা গেল না। সমিতির কাছ থেকে নতুন লিংক চান।");}
+})();
+})();
+</script>
+</body>
+</html>
