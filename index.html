@@ -2,909 +2,256 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>সদস্যের হিসাব</title>
-
-<!-- বাংলা ফন্ট (অনলাইন থাকলে লোড হবে, না থাকলে সিস্টেম ফন্ট কাজ করবে) -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
 <style>
-  :root {
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --card-sub: #f8fafc;
-    --ink: #0f172a;
-    --muted: #475569;
-    --muted-light: #64748b;
-    --line: #e2e8f0;
-    --brand: #059669;
-    --brand-dark: #047857;
-    --brand-bg: #ecfdf5;
-    --brand-border: #a7f3d0;
-    --ok: #059669;
-    --ok-bg: #ecfdf5;
-    --ok-border: #a7f3d0;
-    --warn: #b45309;
-    --warn-bg: #fffbeb;
-    --warn-border: #fde68a;
-    --bad: #e11d48;
-    --bad-bg: #fff1f2;
-    --bad-border: #fecdd3;
-    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #020617;
-      --card: #0f172a;
-      --card-sub: #1e293b;
-      --ink: #f8fafc;
-      --muted: #cbd5e1;
-      --muted-light: #94a3b8;
-      --line: #1e293b;
-      --brand: #10b981;
-      --brand-dark: #34d399;
-      --brand-bg: rgba(6, 78, 59, 0.35);
-      --brand-border: rgba(16, 185, 129, 0.3);
-      --ok: #34d399;
-      --ok-bg: rgba(6, 78, 59, 0.35);
-      --ok-border: rgba(16, 185, 129, 0.3);
-      --warn: #fbbf24;
-      --warn-bg: rgba(120, 53, 15, 0.35);
-      --warn-border: rgba(245, 158, 11, 0.3);
-      --bad: #fb7185;
-      --bad-bg: rgba(136, 19, 55, 0.35);
-      --bad-border: rgba(244, 63, 94, 0.3);
-      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-    }
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  html {
-    font-size: 16px;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  body {
-    background-color: var(--bg);
-    color: var(--ink);
-    font-family: "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  .num {
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.01em;
-  }
-
-  .wrap {
-    max-width: 580px;
-    margin: 0 auto;
-    padding: 20px 16px 64px;
-  }
-
-  /* লোডার ও মেসেজ বক্স */
-  .state-box {
-    margin-top: 48px;
-    padding: 32px 24px;
-    border-radius: 20px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    text-align: center;
-    box-shadow: var(--shadow);
-  }
-  .state-box.info {
-    background: var(--warn-bg);
-    border-color: var(--warn-border);
-    color: var(--warn);
-  }
-  .state-box.err {
-    background: var(--bad-bg);
-    border-color: var(--bad-border);
-    color: var(--bad);
-  }
-  .state-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background: var(--card);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 14px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-  }
-  .state-icon svg {
-    width: 26px;
-    height: 26px;
-  }
-  .state-box h2 {
-    font-size: 1.25rem;
-    font-weight: 800;
-    margin-bottom: 6px;
-    color: var(--ink);
-  }
-  .state-box p {
-    font-size: 0.98rem;
-    color: var(--muted);
-    line-height: 1.55;
-  }
-
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-  .spinner {
-    width: 38px;
-    height: 38px;
-    border: 3.5px solid var(--line);
-    border-top-color: var(--brand);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin: 0 auto 14px;
-  }
-
-  /* কার্ড লেআউট */
-  .card {
-    background: var(--card);
-    border-radius: 20px;
-    padding: 18px;
-    margin-bottom: 16px;
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow);
-  }
-
-  .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .card-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.12rem;
-    font-weight: 800;
-    color: var(--ink);
-  }
-  .card-title svg {
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-  }
-
-  /* প্রোফাইল হেডার */
-  .profile-card {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .avatar {
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: linear-gradient(135deg, #059669, #065f46);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.85rem;
-    font-weight: 800;
-    flex-shrink: 0;
-    box-shadow: inset 0 2px 4px rgba(255,255,255,0.2);
-  }
-  .badge-role {
-    display: inline-block;
-    padding: 2px 8px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    border-radius: 6px;
-    background: var(--card-sub);
-    color: var(--muted);
-    border: 1px solid var(--line);
-    margin-bottom: 4px;
-  }
-  .member-name {
-    font-size: 1.35rem;
-    font-weight: 800;
-    line-height: 1.3;
-    word-break: break-word;
-  }
-  .soc-name {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--muted);
-    margin-top: 4px;
-  }
-  .soc-name svg {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-  }
-
-  /* তারিখ স্ট্যাম্প */
-  .stamp-box {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 18px;
-    background: var(--warn-bg);
-    border: 1px solid var(--warn-border);
-    margin-bottom: 16px;
-  }
-  .stamp-box svg {
-    width: 22px;
-    height: 22px;
-    color: var(--warn);
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-  .stamp-title {
-    font-size: 0.98rem;
-    font-weight: 800;
-    color: var(--ink);
-  }
-  .stamp-desc {
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin-top: 3px;
-    line-height: 1.5;
-  }
-
-  /* স্ট্যাটাস ব্যানার */
-  .banner {
-    border-radius: 20px;
-    padding: 20px 18px;
-    margin-bottom: 18px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    color: #ffffff;
-    box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.15);
-  }
-  .banner.ok {
-    background: linear-gradient(135deg, #059669, #0d9488);
-  }
-  .banner.warn {
-    background: linear-gradient(135deg, #d97706, #ea580c);
-  }
-  .banner.bad {
-    background: linear-gradient(135deg, #e11d48, #dc2626);
-  }
-  .banner-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .banner-icon svg {
-    width: 26px;
-    height: 26px;
-  }
-  .banner-title {
-    font-size: 1.3rem;
-    font-weight: 800;
-    line-height: 1.3;
-  }
-  .banner-sub {
-    font-size: 0.92rem;
-    opacity: 0.95;
-    margin-top: 4px;
-    font-weight: 500;
-  }
-
-  /* ৩ কলাম স্ট্যাটস গ্রিড */
-  .stats-3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    background: var(--card-sub);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 12px 6px;
-    text-align: center;
-  }
-  .stats-3 > div:nth-child(2) {
-    border-left: 1px solid var(--line);
-    border-right: 1px solid var(--line);
-  }
-  .stat-label {
-    font-size: 0.78rem;
-    color: var(--muted-light);
-    font-weight: 600;
-  }
-  .stat-val {
-    font-size: 1.02rem;
-    font-weight: 800;
-    margin-top: 2px;
-  }
-
-  /* প্রোগ্রেস বার */
-  .prog-wrap {
-    margin-top: 14px;
-  }
-  .prog-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.82rem;
-    color: var(--muted);
-    margin-bottom: 6px;
-    font-weight: 600;
-  }
-  .prog-bar {
-    width: 100%;
-    height: 10px;
-    background: var(--line);
-    border-radius: 99px;
-    overflow: hidden;
-  }
-  .prog-fill {
-    height: 100%;
-    background: var(--brand);
-    border-radius: 99px;
-  }
-
-  /* তালিকা ও রো */
-  .sec-sub {
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
-  }
-  .sec-label {
-    font-size: 0.8rem;
-    font-weight: 800;
-    color: var(--muted-light);
-    margin-bottom: 6px;
-  }
-  .list-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .list-row:last-child {
-    border-bottom: none;
-    padding-bottom: 2px;
-  }
-  .row-title {
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .row-meta {
-    font-size: 0.82rem;
-    color: var(--muted-light);
-    margin-top: 2px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-  }
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 9px;
-    border-radius: 8px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    white-space: nowrap;
-  }
-  .pill svg {
-    width: 14px;
-    height: 14px;
-  }
-  .pill-ok { background: var(--ok-bg); color: var(--ok); }
-  .pill-warn { background: var(--warn-bg); color: var(--warn); }
-  .pill-bad { background: var(--bad-bg); color: var(--bad); }
-  .pill-neutral { background: var(--card-sub); color: var(--muted); border: 1px solid var(--line); }
-
-  .c-ok { color: var(--ok); }
-  .c-warn { color: var(--warn); }
-  .c-bad { color: var(--bad); }
-
-  /* মোট জমা হাইলাইট বক্স */
-  .total-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 16px;
-    border-radius: 14px;
-    background: var(--ok-bg);
-    border: 1px solid var(--ok-border);
-    margin-bottom: 14px;
-  }
-  .total-box span:first-child {
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: var(--ok);
-  }
-  .total-box span:last-child {
-    font-size: 1.4rem;
-    font-weight: 800;
-    color: var(--ok);
-  }
-
-  /* দায়িত্বশীলদের কার্ড */
-  .off-item {
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .off-item:first-child { padding-top: 2px; }
-  .off-item:last-child { border-bottom: none; padding-bottom: 2px; }
-  .off-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .off-avatar {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: linear-gradient(135deg, #059669, #065f46);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.3rem;
-    font-weight: 800;
-    flex-shrink: 0;
-  }
-  .off-role {
-    display: inline-block;
-    padding: 2px 8px;
-    font-size: 0.74rem;
-    font-weight: 700;
-    border-radius: 6px;
-    background: var(--brand-bg);
-    color: var(--brand);
-    margin-bottom: 2px;
-  }
-  .off-name {
-    font-size: 1.02rem;
-    font-weight: 800;
-  }
-  .off-phone {
-    font-size: 0.86rem;
-    color: var(--muted);
-    font-weight: 600;
-  }
-  .btn-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .btn-grid.single {
-    grid-template-columns: 1fr;
-  }
-  .btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-decoration: none;
-    color: #ffffff;
-  }
-  .btn svg {
-    width: 17px;
-    height: 17px;
-  }
-  .btn-call { background: #1e293b; }
-  .btn-wa { background: #059669; }
-
-  /* সমাজের আয়-ব্যয় অ্যাকর্ডিয়ন */
-  details.fin-card {
-    background: var(--card);
-    border-radius: 20px;
-    margin-bottom: 16px;
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow);
-    overflow: hidden;
-  }
-  details.fin-card > summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 18px;
-    cursor: pointer;
-    list-style: none;
-    font-size: 1.1rem;
-    font-weight: 800;
-  }
-  details.fin-card > summary::-webkit-details-marker {
-    display: none;
-  }
-  .sum-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .sum-left svg, .chev {
-    width: 20px;
-    height: 20px;
-    transition: transform 0.2s ease;
-  }
-  details.fin-card[open] .chev {
-    transform: rotate(180deg);
-  }
-  .fin-body {
-    padding: 0 18px 18px;
-    border-top: 1px solid var(--line);
-  }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin: 14px 0;
-  }
-  .fin-stat {
-    padding: 12px;
-    border-radius: 14px;
-    background: var(--card-sub);
-    border: 1px solid var(--line);
-  }
-  .fin-stat.inc { background: var(--ok-bg); border-color: var(--ok-border); }
-  .fin-stat.exp { background: var(--bad-bg); border-color: var(--bad-border); }
-  .fin-stat .lbl { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-  .fin-stat .val { font-size: 1.08rem; font-weight: 800; margin-top: 2px; }
-
-  .bar-group { margin: 12px 0; }
-  .bar-month { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
-  .bar-line { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 0.8rem; color: var(--muted); }
-  .bar-fill { height: 10px; border-radius: 99px; min-width: 4px; }
-  .bg-inc { background: #10b981; }
-  .bg-exp { background: #f43f5e; }
-
-  .cat-item { margin-bottom: 10px; }
-  .cat-top { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 4px; }
-
-  .footer-note {
-    text-align: center;
-    font-size: 0.85rem;
-    color: var(--muted-light);
-    margin-top: 20px;
-    font-weight: 600;
-  }
-  .more-note {
-    margin-top: 10px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: var(--card-sub);
-    text-align: center;
-    font-size: 0.84rem;
-    color: var(--muted);
-    font-weight: 600;
-  }
+:root{--bg:#F1F5F4;--card:#FFFFFF;--ink:#0A1A17;--muted:#3C514D;--primary:#0F5C4D;--line:#D5DFDC;
+--ok:#14692F;--okbg:#D8F5E1;--warn:#8F4A05;--warnbg:#FDEBC0;--bad:#A11616;--badbg:#FBD9D9;
+--stamp:#FFF1DC;--stampline:#E59A3E;--onprimary:#FFFFFF;--wa:#1FA855;--inc:#14692F;--exp:#B42323}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1220;--card:#1B2638;--ink:#F4F7FA;--muted:#C2CEDA;--primary:#4ADE9E;--line:#34445A;
+--ok:#6EE7A0;--okbg:#12432A;--warn:#FCD34D;--warnbg:#5E3A0A;--bad:#FCA5A5;--badbg:#6B1A1A;
+--stamp:#3B2A12;--stampline:#B9803A;--onprimary:#04231B;--wa:#3DDC84;--inc:#6EE7A0;--exp:#FCA5A5}}
+*{box-sizing:border-box}
+html{font-size:18px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali","Kalpurush",sans-serif;line-height:1.6}
+.wrap{max-width:620px;margin:0 auto;padding:16px 14px 48px}
+.head{display:flex;align-items:center;gap:16px;margin:4px 0 14px}
+.avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--primary);color:var(--onprimary);display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;flex:none}
+.name{font-size:1.7rem;font-weight:800;line-height:1.25;word-break:break-word}
+.soc{font-size:1.05rem;color:var(--muted);margin-top:2px}
+.stamp{background:var(--stamp);border:2px solid var(--stampline);border-radius:16px;padding:12px 14px;font-size:1.02rem;margin-bottom:14px}
+.stamp b{font-size:1.1rem}
+.banner{border-radius:22px;padding:18px;margin-bottom:14px}
+.banner .t{font-size:1.55rem;font-weight:800;line-height:1.3}
+.banner .s{font-size:1.1rem;margin-top:6px}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.card h2{font-size:1.25rem;margin:0 0 10px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:1.05rem}
+.row:first-of-type{border-top:0}
+.m{color:var(--muted);font-size:.95rem}
+.small{font-size:.95rem;color:var(--muted)}
+.stats{display:flex;gap:10px}.stats>div{flex:1}
+.stats .l{font-size:.95rem;color:var(--muted)}.stats .v{font-size:1.25rem;font-weight:800}
+.red{color:var(--bad)}.green{color:var(--ok)}.amber{color:var(--warn)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--primary)}
+.msg{padding:36px 10px;text-align:center;color:var(--muted);font-size:1.1rem}
+.off{padding:14px 0;border-top:1px solid var(--line)}.off:first-of-type{border-top:0;padding-top:4px}
+.oh{display:flex;align-items:center;gap:14px}
+.oph{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--primary);color:var(--onprimary);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800;flex:none}
+.role{font-size:1rem;font-weight:800;color:var(--primary)}
+.oname{font-size:1.2rem;font-weight:800;line-height:1.3}
+.btns{display:flex;gap:10px;margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;font-size:1.05rem;font-weight:800;text-decoration:none;flex:1;text-align:center;padding:6px 8px}
+.call{background:var(--primary);color:var(--onprimary)}
+.wa{background:var(--wa);color:#04210F}
+.nophone{margin-top:8px}
+details.fin>summary{font-size:1.25rem;font-weight:800;cursor:pointer;padding:6px 0;list-style:none}
+details.fin>summary::-webkit-details-marker{display:none}
+details.fin>summary:after{content:"  ▼";font-size:1rem;color:var(--primary)}
+details.fin[open]>summary:after{content:"  ▲"}
+.fs{margin:12px 0 4px;font-size:1.1rem;font-weight:800}
+.mb{margin:10px 0}
+.mb .lab{font-size:1rem;font-weight:700}
+.bl{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:1rem}
+.bl .b{height:16px;border-radius:8px;min-width:4px}
+.bi{background:var(--inc)}.be{background:var(--exp)}
+.cat{margin:8px 0}.cat .r{display:flex;justify-content:space-between;gap:10px;font-size:1.05rem}
+.cat .bar{margin-top:4px;height:10px}
 </style>
 </head>
 <body>
-
-<div class="wrap" id="app">
-  <div class="state-box">
-    <div class="spinner"></div>
-    <p>হিসাবের তথ্য লোড হচ্ছে...</p>
-  </div>
-</div>
-
+<div class="wrap" id="app"><div class="msg">লোড হচ্ছে…</div></div>
 <script>
 (function(){
-  var BN = "০১২৩৪৫৬৭৮৯";
-  var MON = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+var BN="০১২৩৪৫৬৭৮৯";
+var MON=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+function bn(v){return String(v).replace(/\d/g,function(d){return BN[+d];});}
+function taka(p){return "৳"+bn((p/100).toLocaleString("en-US",{minimumFractionDigits:p%100?2:0,maximumFractionDigits:2}));}
+function qty(q){return bn(+(q/1000).toFixed(3));}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function monthName(ym){var p=String(ym).split("-");return MON[(+p[1])-1]+" "+bn(p[0]);}
+function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u;}
+function b64uEnc(u8){var s="";for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+async function inflate(bytes){var ds=new DecompressionStream("deflate-raw");var st=new Blob([bytes]).stream().pipeThrough(ds);return new Uint8Array(await new Response(st).arrayBuffer());}
+function msg(t){document.getElementById("app").innerHTML='<div class="msg">'+t+'</div>';}
+function waNum(n){n=String(n||"").replace(/\D/g,"");if(!n)return "";if(n.indexOf("880")===0)return n;return "88"+n;}
+function pic(url,name,cls){if(url)return '<img class="'+cls+'" src="'+url+'" alt="">';var ch=Array.from(String(name||"?"))[0];return '<div class="'+cls+'">'+esc(ch)+'</div>';}
 
-  // ইনলাইন SVG আইকন (আকার CSS দিয়ে নিয়ন্ত্রিত, তাই কখনো বড় হবে না)
-  var ICONS = {
-    checkCircle: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
-    checkSmall: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>',
-    alertTriangle: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>',
-    wallet: '<svg style="color:#059669" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3" /></svg>',
-    handshake: '<svg style="color:#4f46e5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
-    box: '<svg style="color:#d97706" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg>',
-    history: '<svg style="color:#059669" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" /></svg>',
-    users: '<svg style="color:#0284c7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" /></svg>',
-    phone: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" /></svg>',
-    message: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" /></svg>',
-    chart: '<svg style="color:#7c3aed" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" /></svg>',
-    chevronDown: '<svg class="chev" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>',
-    building: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>',
-    info: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" /></svg>'
-  };
+function officials(d,urls){
+  if(!d.o||!d.o.length)return "";
+  var h='<div class="card"><h2>যোগাযোগ করুন (দায়িত্বশীল)</h2>';
+  d.o.forEach(function(o){
+    var url=o[4]>=0?urls[o[4]]:null;
+    h+='<div class="off"><div class="oh">'+pic(url,o[1],"oph")+'<div><div class="role">'+esc(o[0])+'</div><div class="oname">'+esc(o[1])+'</div>';
+    if(o[2])h+='<div class="m">'+bn(o[2])+'</div>';
+    h+='</div></div>';
+    var tel=String(o[2]||"").replace(/\D/g,""),wa=waNum(o[3]);
+    if(tel||wa){h+='<div class="btns">';
+      if(tel)h+='<a class="btn call" href="tel:'+tel+'">📞 ফোন করুন</a>';
+      if(wa)h+='<a class="btn wa" href="https://wa.me/'+wa+'">💬 হোয়াটসঅ্যাপ</a>';
+      h+='</div>';}
+    else h+='<div class="m nophone">নম্বর দেওয়া নেই</div>';
+    h+='</div>';
+  });
+  return h+'</div>';
+}
 
-  function bn(v){ return String(v).replace(/\d/g, function(d){ return BN[+d]; }); }
-  function taka(p){ return '<span class="num">৳ ' + bn((p/100).toLocaleString("en-US", {minimumFractionDigits: p%100 ? 2 : 0, maximumFractionDigits: 2})) + '</span>'; }
-  function qty(q){ return '<span class="num">' + bn(+(q/1000).toFixed(3)) + '</span>'; }
-  function esc(s){ return String(s==null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  function monthName(ym){ var p = String(ym).split("-"); return MON[(+p[1])-1] + ' <span class="num">' + bn(p[0]) + '</span>'; }
-  function formatDate(dStr){ return '<span class="num">' + bn(dStr) + '</span>'; }
-
-  function b64u(s){
-    s = s.replace(/-/g,"+").replace(/_/g,"/");
-    while(s.length % 4) s += "=";
-    var bin = atob(s), u = new Uint8Array(bin.length);
-    for(var i=0; i<bin.length; i++) u[i] = bin.charCodeAt(i);
-    return u;
+function finance(d){
+  var s=d.sf;if(!s)return "";
+  var h='<details class="card fin"><summary>📊 সমাজের আয় ও ব্যয় এক নজরে</summary>';
+  h+='<div class="small" style="margin-top:6px">আর্থিক বছর: '+esc(bn(s.n))+' • '+bn(d.g)+' পর্যন্ত</div>';
+  h+='<div class="stats mb" style="margin-top:12px"><div><div class="l">মোট আয়</div><div class="v green">'+taka(s.i)+'</div></div><div><div class="l">মোট খরচ</div><div class="v red">'+taka(s.e)+'</div></div></div>';
+  h+='<div class="stats mb"><div><div class="l">হাতে নগদ (এখন)</div><div class="v">'+taka(s.b)+'</div></div><div><div class="l">উদ্বৃত্ত (আয়−খরচ)</div><div class="v '+(s.i-s.e<0?"red":"green")+'">'+(s.i-s.e<0?"−":"")+taka(Math.abs(s.i-s.e))+'</div></div></div>';
+  var mx=0;s.mo.forEach(function(m){mx=Math.max(mx,m[1],m[2]);});
+  h+='<div class="fs">গত ৬ মাস</div>';
+  s.mo.forEach(function(m){
+    var wi=mx?Math.round(m[1]/mx*100):0,we=mx?Math.round(m[2]/mx*100):0;
+    h+='<div class="mb"><div class="lab">'+monthName(m[0])+'</div>'+
+      '<div class="bl"><div class="b bi" style="width:'+wi+'%"></div><span>আয় '+taka(m[1])+'</span></div>'+
+      '<div class="bl"><div class="b be" style="width:'+we+'%"></div><span>খরচ '+taka(m[2])+'</span></div></div>';
+  });
+  function cats(title,list,tot,cls){
+    if(!list||!list.length)return "";
+    var x='<div class="fs">'+title+'</div>';
+    list.forEach(function(c){var pc=tot>0?Math.round(c[1]/tot*100):0;
+      x+='<div class="cat"><div class="r"><span>'+esc(c[0])+'</span><b>'+taka(c[1])+'</b></div><div class="bar"><i class="'+cls+'" style="width:'+Math.min(100,pc)+'%"></i></div><div class="m">'+bn(pc)+'%</div></div>';});
+    return x;
   }
+  h+=cats("কোথা থেকে আয়",s.ci,s.i,"bi")+cats("কোথায় খরচ",s.ce,s.e,"be");
+  h+='<div class="small" style="margin-top:12px">এটি সমাজের মোট হিসাবের সারাংশ। কোনো ব্যক্তির আলাদা লেনদেন এখানে নেই।</div>';
+  return h+'</details>';
+}
 
-  async function inflate(bytes){
-    var ds = new DecompressionStream("deflate-raw");
-    var st = new Blob([bytes]).stream().pipeThrough(ds);
-    return new Uint8Array(await new Response(st).arrayBuffer());
+function render(d,urls,ourls){
+  var f=d.f,exp=f[0],paid=f[1],od=f[2],out=exp-paid;
+  var mrem=0,mprom=0,mpaid=0;d.k.forEach(function(k){mprom+=k[1];mpaid+=k[2];mrem+=Math.max(k[1]-k[2],0);});
+  var gpend=d.q.filter(function(g){return g[2]-g[3]>0;}).length;
+  var owes=out+mrem;
+  var lv=(owes===0&&gpend===0)?"ok":(od>0?"bad":"warn");
+  var parts=[];
+  if(out>0)parts.push("চাঁদা "+taka(out)+(od>0?" (মেয়াদোত্তীর্ণ "+taka(od)+")":""));
+  if(mrem>0)parts.push("কালেকশন "+taka(mrem));
+  if(gpend>0)parts.push("পণ্য "+bn(gpend)+"টি বাকি");
+  var h='';
+  var myUrl=(d.mp!=null&&d.mp>=0)?urls[d.mp]:null;
+  h+='<div class="head">'+pic(myUrl,d.m,"avatar")+'<div><div class="name">'+esc(d.m)+'</div><div class="soc">'+esc(d.s)+'</div></div></div>';
+  h+='<div class="stamp"><b>এই হিসাব '+bn(d.g)+' তারিখ পর্যন্ত।</b><br>এরপর কিছু জমা দিলে বা বদলালে সমিতি নতুন করে প্রকাশ করলে এখানে দেখা যাবে। না দেখালে সমিতির কাছ থেকে নতুন হিসাব জেনে নিন।</div>';
+  h+='<div class="banner '+lv+'"><div class="t">'+(lv==="ok"?"✓ কোনো বকেয়া নেই":(owes>0?"বকেয়া "+taka(owes):"পণ্য দেওয়া বাকি আছে"))+'</div>';
+  h+='<div class="s">'+(lv==="ok"?"এখন পর্যন্ত মোট জমা "+taka(d.tp):parts.join(" • "))+'</div></div>';
+
+  h+='<div class="card"><h2>নিয়মিত চাঁদা</h2>';
+  if(d.c)h+='<div class="small" style="margin-bottom:8px">'+esc(d.c)+'</div>';
+  if(exp>0){
+    h+='<div class="stats"><div><div class="l">প্রাপ্য</div><div class="v">'+taka(exp)+'</div></div><div><div class="l">জমা</div><div class="v green">'+taka(paid)+'</div></div><div><div class="l">বাকি</div><div class="v '+(out>0?"red":"green")+'">'+taka(out)+'</div></div></div>';
+    h+='<div class="bar"><i style="width:'+Math.min(100,Math.round(paid/exp*100))+'%"></i></div>';
+    if(out===0)h+='<div class="green" style="margin-top:8px;font-weight:700">✓ সব চাঁদা পরিশোধিত</div>';
+  }else{h+='<div class="small">এখনো কোনো চাঁদার পর্ব তৈরি হয়নি।</div>';}
+  if(d.d.length){
+    h+='<div style="margin-top:12px"><b>বাকি পর্বগুলো</b></div>';
+    d.d.forEach(function(x){var rem=x[2]-x[3];var late=x[1]<=d.g;
+      h+='<div class="row"><div>'+esc(x[0])+'<div class="m">'+bn(x[1])+(late?" • মেয়াদোত্তীর্ণ":"")+'</div></div><div class="'+(late?"red":"amber")+'"><b>'+taka(rem)+'</b></div></div>';});
+    if(d.x>0)h+='<div class="small" style="margin-top:8px">…আরও '+bn(d.x)+'টি পর্ব বাকি আছে</div>';
   }
+  h+='</div>';
 
-  function showMessage(title, desc, isError){
-    var icon = isError ? ICONS.alertTriangle : ICONS.info;
-    var cls = isError ? "state-box err" : "state-box info";
-    document.getElementById("app").innerHTML =
-      '<div class="'+cls+'">' +
-        '<div class="state-icon">'+icon+'</div>' +
-        '<h2>'+esc(title)+'</h2>' +
-        '<p>'+esc(desc)+'</p>' +
-      '</div>';
+  if(d.k.length){
+    h+='<div class="card"><h2>কালেকশনের প্রতিশ্রুতি</h2><div class="small">প্রতিশ্রুতি '+taka(mprom)+' • জমা '+taka(mpaid)+' • বাকি '+taka(mrem)+'</div>';
+    d.k.forEach(function(k){var rem=Math.max(k[1]-k[2],0);
+      h+='<div class="row"><div>'+esc(k[0])+'<div class="m">প্রতিশ্রুতি '+taka(k[1])+' • জমা '+taka(k[2])+'</div></div><div class="'+(rem>0?"red":"green")+'"><b>'+(rem>0?"বাকি "+taka(rem):"✓")+'</b></div></div>';});
+    h+='</div>';
   }
-
-  function waNum(n){
-    n = String(n||"").replace(/\D/g,"");
-    if(!n) return "";
-    if(n.indexOf("880") === 0) return n;
-    return "88" + n;
+  if(d.q.length){
+    h+='<div class="card"><h2>পণ্যের প্রতিশ্রুতি</h2>';
+    d.q.forEach(function(g){var rem=Math.max(g[2]-g[3],0);
+      h+='<div class="row"><div>'+esc(g[0])+'<div class="m">'+esc(g[4])+' • প্রতিশ্রুতি '+qty(g[2])+' '+esc(g[1])+' • দিয়েছেন '+qty(g[3])+'</div></div><div class="'+(rem>0?"amber":"green")+'"><b>'+(rem>0?"বাকি "+qty(rem)+" "+esc(g[1]):"✓")+'</b></div></div>';});
+    h+='</div>';
   }
+  h+='<div class="card"><h2>মোট জমা</h2><div class="green" style="font-size:1.6rem;font-weight:800">'+taka(d.tp)+'</div>';
+  if(d.a>0)h+='<div class="green" style="font-weight:700">আগাম জমা: '+taka(d.a)+'</div>';
+  d.p.forEach(function(p){h+='<div class="row"><div>'+bn(p[0])+'</div><div><b>'+taka(p[1])+'</b></div></div>';});
+  if(d.p.length)h+='<div class="small" style="margin-top:8px">সাম্প্রতিক জমাগুলো (সর্বশেষ আগে)</div>';
+  h+='</div>';
 
-  function pic(url, name, cls){
-    if(url) return '<img class="'+cls+'" src="'+url+'" alt="">';
-    var ch = Array.from(String(name||"?"))[0];
-    return '<div class="'+cls+'">'+esc(ch)+'</div>';
-  }
+  h+=officials(d,ourls);
+  h+=finance(d);
+  if(d.ph)h+='<div class="small" style="text-align:center;margin-top:6px">সমিতির নম্বর: '+bn(d.ph)+'</div>';
+  document.getElementById("app").innerHTML=h;
+  document.title=d.s+" • "+d.m;
+}
 
-  function renderOfficials(d, urls){
-    if(!d.o || !d.o.length) return "";
-    var h = '<div class="card"><div class="card-head"><div class="card-title">' + ICONS.users + '<span>যোগাযোগ করুন (দায়িত্বশীল)</span></div></div>';
-    d.o.forEach(function(o){
-      var url = o[4] >= 0 ? urls[o[4]] : null;
-      h += '<div class="off-item"><div class="off-head">' + pic(url, o[1], "off-avatar") + '<div>';
-      h += '<span class="off-role">'+esc(o[0])+'</span>';
-      h += '<div class="off-name">'+esc(o[1])+'</div>';
-      if(o[2]) h += '<div class="off-phone num">'+bn(o[2])+'</div>';
-      h += '</div></div>';
-      var tel = String(o[2]||"").replace(/\D/g,""), wa = waNum(o[3]);
-      if(tel || wa){
-        h += '<div class="btn-grid'+(tel && wa ? '' : ' single')+'">';
-        if(tel) h += '<a class="btn btn-call" href="tel:'+tel+'">' + ICONS.phone + '<span>ফোন করুন</span></a>';
-        if(wa) h += '<a class="btn btn-wa" href="https://wa.me/'+wa+'">' + ICONS.message + '<span>হোয়াটসঅ্যাপ</span></a>';
-        h += '</div>';
-      } else {
-        h += '<div class="row-meta" style="margin-top:8px">নম্বর দেওয়া নেই</div>';
-      }
-      h += '</div>';
-    });
-    return h + '</div>';
-  }
+// SFx কাঠামো: "SF2" + ৪ বাইট দৈর্ঘ্য + সংকুচিত JSON + ছবির বাইট
+async function parseContainer(u8){
+  if(u8[0]!==83||u8[1]!==70||u8[2]!==50)throw new Error("format");
+  var len=((u8[3]<<24)|(u8[4]<<16)|(u8[5]<<8)|u8[6])>>>0;
+  var meta=JSON.parse(new TextDecoder().decode(await inflate(u8.subarray(7,7+len))));
+  var off=7+len,urls=[];
+  (meta.pl||[]).forEach(function(n,i){
+    var bytes=u8.slice(off,off+n);off+=n;
+    var type=(meta.pt||[])[i]==="w"?"image/webp":"image/jpeg";
+    urls.push(URL.createObjectURL(new Blob([bytes],{type:type})));
+  });
+  return {meta:meta,urls:urls};
+}
 
-  function renderFinance(d){
-    var s = d.sf;
-    if(!s) return "";
-    var diff = s.i - s.e;
-    var h = '<details class="fin-card"><summary><div class="sum-left">' + ICONS.chart + '<span>সমাজের আয় ও ব্যয় এক নজরে</span></div>' + ICONS.chevronDown + '</summary>';
-    h += '<div class="fin-body">';
-    h += '<div class="row-meta" style="margin-top:10px">আর্থিক বছর: <b class="num">'+esc(bn(s.n))+'</b> • '+formatDate(d.g)+' পর্যন্ত</div>';
-    h += '<div class="grid-2">';
-    h += '<div class="fin-stat inc"><div class="lbl">মোট আয়</div><div class="val c-ok">'+taka(s.i)+'</div></div>';
-    h += '<div class="fin-stat exp"><div class="lbl">মোট খরচ</div><div class="val c-bad">'+taka(s.e)+'</div></div>';
-    h += '<div class="fin-stat"><div class="lbl">হাতে নগদ (এখন)</div><div class="val">'+taka(s.b)+'</div></div>';
-    h += '<div class="fin-stat"><div class="lbl">উদ্বৃত্ত (আয় − খরচ)</div><div class="val '+(diff<0?"c-bad":"c-ok")+'">'+(diff<0?"− ":"")+taka(Math.abs(diff))+'</div></div>';
-    h += '</div>';
+async function openV2(b64){
+  var c=await parseContainer(b64u(b64));
+  render(c.meta,c.urls,c.urls);
+}
+async function openV1(b64){
+  var meta=JSON.parse(new TextDecoder().decode(await inflate(b64u(b64))));
+  if(!meta||meta.v!==1)throw new Error("format");
+  render(meta,[],[]);
+}
 
-    var mx = 0;
-    s.mo.forEach(function(m){ mx = Math.max(mx, m[1], m[2]); });
-    h += '<div class="sec-label" style="margin-top:16px">গত ৬ মাসের তুলনা</div>';
-    s.mo.forEach(function(m){
-      var wi = mx ? Math.max(2, Math.round(m[1]/mx*100)) : 0;
-      var we = mx ? Math.max(2, Math.round(m[2]/mx*100)) : 0;
-      h += '<div class="bar-group"><div class="bar-month">'+monthName(m[0])+'</div>';
-      h += '<div class="bar-line"><div class="bar-fill bg-inc" style="width:'+wi+'%"></div><span>আয় '+taka(m[1])+'</span></div>';
-      h += '<div class="bar-line"><div class="bar-fill bg-exp" style="width:'+we+'%"></div><span>খরচ '+taka(m[2])+'</span></div></div>';
-    });
-
-    function cats(title, list, tot, cls){
-      if(!list || !list.length) return "";
-      var x = '<div class="sec-label" style="margin-top:16px">'+title+'</div>';
-      list.forEach(function(c){
-        var pc = tot > 0 ? Math.round(c[1]/tot*100) : 0;
-        x += '<div class="cat-item"><div class="cat-top"><span>'+esc(c[0])+'</span><b>'+taka(c[1])+' <span class="num" style="font-weight:400;opacity:.7">('+bn(pc)+'%)</span></b></div>';
-        x += '<div class="prog-bar" style="height:8px"><div class="prog-fill '+cls+'" style="width:'+Math.min(100,pc)+'%"></div></div></div>';
-      });
-      return x;
-    }
-
-    h += cats("কোথা থেকে আয় হয়েছে", s.ci, s.i, "bg-inc");
-    h += cats("কোথায় খরচ হয়েছে", s.ce, s.e, "bg-exp");
-    h += '<div class="more-note" style="margin-top:14px;text-align:left;font-weight:500">এটি সমাজের মোট হিসাবের সারাংশ। কোনো ব্যক্তির আলাদা লেনদেন এখানে নেই।</div>';
-    return h + '</div></details>';
-  }
-
-  function render(d, urls){
-    var f = d.f, exp = f[0], paid = f[1], od = f[2], out = exp - paid;
-    var mrem = 0, mprom = 0, mpaid = 0;
-    d.k.forEach(function(k){ mprom += k[1]; mpaid += k[2]; mrem += Math.max(k[1]-k[2], 0); });
-    var gpend = d.q.filter(function(g){ return g[2] - g[3] > 0; }).length;
-    var owes = out + mrem;
-    var lv = (owes === 0 && gpend === 0) ? "ok" : (od > 0 ? "bad" : "warn");
-
-    var parts = [];
-    if(out > 0) parts.push("চাঁদা " + taka(out) + (od > 0 ? " (মেয়াদোত্তীর্ণ " + taka(od) + ")" : ""));
-    if(mrem > 0) parts.push("কালেকশন " + taka(mrem));
-    if(gpend > 0) parts.push("পণ্য " + bn(gpend) + "টি বাকি");
-
-    var h = '';
-    var myUrl = (d.mp != null && d.mp >= 0) ? urls[d.mp] : null;
-
-    // প্রোফাইল কার্ড
-    h += '<div class="card profile-card">' + pic(myUrl, d.m, "avatar") + '<div>';
-    h += '<span class="badge-role">সদস্য প্রোফাইল</span>';
-    h += '<div class="member-name">'+esc(d.m)+'</div>';
-    h += '<div class="soc-name">' + ICONS.building + '<span>'+esc(d.s)+'</span></div>';
-    h += '</div></div>';
-
-    // তারিখের স্ট্যাম্প
-    h += '<div class="stamp-box">' + ICONS.info + '<div>';
-    h += '<div class="stamp-title">এই হিসাব '+formatDate(d.g)+' তারিখ পর্যন্ত।</div>';
-    h += '<div class="stamp-desc">এরপর কিছু জমা দিলে বা বদলালে এখানে দেখাবে না। সর্বশেষ হিসাব জানতে সমিতির কাছ থেকে নতুন লিংক চেয়ে নিন।</div>';
-    h += '</div></div>';
-
-    // স্ট্যাটাস ব্যানার
-    var bIcon = lv === "ok" ? ICONS.checkCircle : ICONS.alertTriangle;
-    var bTitle = lv === "ok" ? "কোনো বকেয়া নেই" : (owes > 0 ? "বকেয়া " + taka(owes) : "পণ্য দেওয়া বাকি আছে");
-    var bSub = lv === "ok" ? "এখন পর্যন্ত মোট জমা " + taka(d.tp) : parts.join(" • ");
-    h += '<div class="banner '+lv+'"><div class="banner-icon">'+bIcon+'</div><div>';
-    h += '<div class="banner-title">'+bTitle+'</div>';
-    h += '<div class="banner-sub">'+bSub+'</div>';
-    h += '</div></div>';
-
-    // নিয়মিত চাঁদা
-    h += '<div class="card"><div class="card-head"><div class="card-title">' + ICONS.wallet + '<span>নিয়মিত চাঁদা</span></div>';
-    if(d.c) h += '<span class="pill pill-neutral">'+esc(d.c)+'</span>';
-    h += '</div>';
-
-    if(exp > 0){
-      var pct = Math.min(100, Math.round(paid/exp*100));
-      h += '<div class="stats-3">';
-      h += '<div><div class="stat-label">প্রাপ্য</div><div class="stat-val">'+taka(exp)+'</div></div>';
-      h += '<div><div class="stat-label">জমা</div><div class="stat-val c-ok">'+taka(paid)+'</div></div>';
-      h += '<div><div class="stat-label">বাকি</div><div class="stat-val '+(out>0?"c-bad":"c-ok")+'">'+taka(out)+'</div></div>';
-      h += '</div>';
-      h += '<div class="prog-wrap"><div class="prog-head"><span>পরিশোধের হার</span><span class="num">'+bn(pct)+'%</span></div>';
-      h += '<div class="prog-bar"><div class="prog-fill" style="width:'+pct+'%"></div></div></div>';
-      if(out === 0) h += '<div class="pill pill-ok" style="margin-top:12px">' + ICONS.checkSmall + '<span>সব চাঁদা পরিশোধিত</span></div>';
-    } else {
-      h += '<div class="row-meta">এখনো কোনো চাঁদার পর্ব তৈরি হয়নি।</div>';
-    }
-
-    if(d.d.length){
-      h += '<div class="sec-sub"><div class="sec-label">বাকি পর্বগুলো</div>';
-      d.d.forEach(function(x){
-        var rem = x[2] - x[3];
-        var late = x[1] <= d.g;
-        h += '<div class="list-row"><div><div class="row-title">'+esc(x[0])+'</div>';
-        h += '<div class="row-meta"><span>'+formatDate(x[1])+'</span>'+(late?'<span class="pill pill-bad">মেয়াদোত্তীর্ণ</span>':'')+'</div></div>';
-        h += '<div class="row-title '+(late?"c-bad":"c-warn")+'">'+taka(rem)+'</div></div>';
-      });
-      if(d.x > 0) h += '<div class="more-note">…আরও <span class="num">'+bn(d.x)+'</span>টি পর্ব বাকি আছে</div>';
-      h += '</div>';
-    }
-    h += '</div>';
-
-    // কালেকশনের প্রতিশ্রুতি
-    if(d.k.length){
-      h += '<div class="card"><div class="card-head"><div class="card-title">' + ICONS.handshake + '<span>কালেকশনের প্রতিশ্রুতি</span></div></div>';
-      h += '<div class="row-meta" style="margin-bottom:8px">প্রতিশ্রুতি '+taka(mprom)+' • জমা '+taka(mpaid)+' • বাকি '+taka(mrem)+'</div>';
-      d.k.forEach(function(k){
-        var rem = Math.max(k[1]-k[2], 0);
-        h += '<div class="list-row"><div><div class="row-title">'+esc(k[0])+'</div>';
-        h += '<div class="row-meta">প্রতিশ্রুতি '+taka(k[1])+' • জমা '+taka(k[2])+'</div></div>';
-        h += rem > 0 ? '<span class="pill pill-bad">বাকি '+taka(rem)+'</span>' : '<span class="pill pill-ok">' + ICONS.checkSmall + '<span>পরিশোধিত</span></span>';
-        h += '</div>';
-      });
-      h += '</div>';
-    }
-
-    // পণ্যের প্রতিশ্রুতি
-    if(d.q.length){
-      h += '<div class="card"><div class="card-head"><div class="card-title">' + ICONS.box + '<span>পণ্যের প্রতিশ্রুতি</span></div></div>';
-      d.q.forEach(function(g){
-        var rem = Math.max(g[2]-g[3], 0);
-        h += '<div class="list-row"><div><div class="row-title">'+esc(g[0])+'</div>';
-        h += '<div class="row-meta">'+esc(g[4])+' • প্রতিশ্রুতি '+qty(g[2])+' '+esc(g[1])+' • দিয়েছেন '+qty(g[3])+'</div></div>';
-        h += rem > 0 ? '<span class="pill pill-warn">বাকি '+qty(rem)+' '+esc(g[1])+'</span>' : '<span class="pill pill-ok">' + ICONS.checkSmall + '<span>সম্পন্ন</span></span>';
-        h += '</div>';
-      });
-      h += '</div>';
-    }
-
-    // মোট জমা ও সাম্প্রতিক লেনদেন
-    h += '<div class="card"><div class="card-head"><div class="card-title">' + ICONS.history + '<span>মোট জমা</span></div>';
-    if(d.a > 0) h += '<span class="pill pill-ok">আগাম জমা: '+taka(d.a)+'</span>';
-    h += '</div>';
-    h += '<div class="total-box"><span>সর্বমোট জমা</span><span>'+taka(d.tp)+'</span></div>';
-    if(d.p.length){
-      h += '<div class="sec-label">সাম্প্রতিক জমাগুলো (সর্বশেষ আগে)</div>';
-      d.p.forEach(function(p){
-        h += '<div class="list-row"><span class="row-meta" style="font-size:.95rem;color:var(--ink)">'+formatDate(p[0])+'</span><b style="font-size:1rem">'+taka(p[1])+'</b></div>';
-      });
-    }
-    h += '</div>';
-
-    h += renderOfficials(d, urls);
-    h += renderFinance(d);
-
-    if(d.ph) h += '<div class="footer-note">সমিতির নম্বর: <span class="num">'+bn(d.ph)+'</span></div>';
-
-    document.getElementById("app").innerHTML = h;
-    document.title = d.s + " • " + d.m;
-  }
-
-  async function openV2(b64){
-    var u8 = b64u(b64);
-    if(u8[0] !== 83 || u8[1] !== 70 || u8[2] !== 50) throw new Error("format");
-    var len = ((u8[3]<<24)|(u8[4]<<16)|(u8[5]<<8)|u8[6])>>>0;
-    var meta = JSON.parse(new TextDecoder().decode(await inflate(u8.subarray(7, 7+len))));
-    var off = 7 + len, urls = [];
-    (meta.pl || []).forEach(function(n, i){
-      var bytes = u8.slice(off, off+n); off += n;
-      var type = (meta.pt || [])[i] === "w" ? "image/webp" : "image/jpeg";
-      urls.push(URL.createObjectURL(new Blob([bytes], {type: type})));
-    });
-    render(meta, urls);
-  }
-
-  async function openV1(b64){
-    var meta = JSON.parse(new TextDecoder().decode(await inflate(b64u(b64))));
-    if(!meta || meta.v !== 1) throw new Error("format");
-    render(meta, []);
-  }
-
-  (async function(){
-    var e = /[#&]e=([A-Za-z0-9_-]+)/.exec(location.hash);
-    var d = /[#&]d=([A-Za-z0-9_-]+)/.exec(location.hash);
-    if(!e && !d){
-      showMessage("হিসাবের লিংক প্রয়োজন", "এই পাতাটি সমিতির পাঠানো হিসাবের লিংকের জন্য। লিংকটি সম্পূর্ণ খুলুন।", false);
-      return;
-    }
-    if(typeof DecompressionStream === "undefined"){
-      showMessage("ব্রাউজার সমর্থিত নয়", "আপনার ব্রাউজারটি পুরোনো। Chrome অ্যাপে লিংকটি খুলুন।", true);
-      return;
-    }
+// ছোট লিংক: চাবি থেকে ফাইলের নাম (SHA-256), ফাইল এনে AES-CTR দিয়ে ডিক্রিপ্ট
+async function fetchEnc(dir,keyStr){
+  var kb=b64u(keyStr);
+  var id=b64uEnc(new Uint8Array(await crypto.subtle.digest("SHA-256",kb)).slice(0,15));
+  var url=new URL(dir+"/f"+id+".txt",new URL("./",location.href));
+  url.searchParams.set("_",Date.now());
+  var res=await fetch(url,{cache:"no-store"});
+  if(res.status===404){var e=new Error("notfound");e.code=404;throw e;}
+  if(!res.ok)throw new Error("http");
+  var data=b64u((await res.text()).trim());
+  var nonce=data.slice(0,12),ct=data.slice(12);
+  var counter=new Uint8Array(16);counter.set(nonce,0);
+  var key=await crypto.subtle.importKey("raw",kb,{name:"AES-CTR"},false,["decrypt"]);
+  return new Uint8Array(await crypto.subtle.decrypt({name:"AES-CTR",counter:counter,length:32},key,ct));
+}
+function pending(){
+  msg('হিসাব এখনো প্রস্তুত হয়নি। প্রকাশের পর প্রায় ১–২ মিনিট লাগে।<br><br><a class="btn call" href="#" onclick="location.reload();return false">আবার চেষ্টা করুন</a>');
+}
+async function openV3(p){
+  var parts=p.split(".");
+  var mem;
+  try{mem=await parseContainer(await fetchEnc("m",parts[0]));}
+  catch(e){if(e&&e.code===404){pending();return;}throw e;}
+  var d=mem.meta;
+  var ourls=[];
+  if(parts[1]){
     try{
-      if(e) await openV2(e[1]);
-      else await openV1(d[1]);
-    } catch(err){
-      showMessage("লিংকটি ঠিকমতো খোলা গেল না", "সমিতির কাছ থেকে নতুন লিংক চান।", true);
-    }
-  })();
+      var soc=await parseContainer(await fetchEnc("s",parts[1]));
+      d.o=soc.meta.o;d.sf=soc.meta.sf;ourls=soc.urls;
+    }catch(e){/* সমাজের অংশ না পেলে বাকিটা দেখানো হবে */}
+  }
+  render(d,mem.urls,ourls);
+}
+
+(async function(){
+  var h=location.hash;
+  var p=/[#&]p=([A-Za-z0-9_.-]+)/.exec(h);
+  var e=/[#&]e=([A-Za-z0-9_-]+)/.exec(h);
+  var d=/[#&]d=([A-Za-z0-9_-]+)/.exec(h);
+  if(!p&&!e&&!d){msg("এই পাতাটি সমিতির পাঠানো হিসাবের লিংকের জন্য। লিংকটি সম্পূর্ণ খুলুন।");return;}
+  if(typeof DecompressionStream==="undefined"||!(window.crypto&&crypto.subtle)){msg("আপনার ব্রাউজার পুরোনো। Chrome অ্যাপে লিংকটি খুলুন।");return;}
+  try{
+    if(p)await openV3(p[1]);else if(e)await openV2(e[1]);else await openV1(d[1]);
+  }catch(err){msg("লিংকটি ঠিকমতো খোলা গেল না বা বাতিল করা হয়েছে। সমিতির কাছ থেকে নতুন লিংক চান।");}
+})();
 })();
 </script>
 </body>
